@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý người dùng – React CRUD</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👥</text></svg>">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- React, ReactDOM và Babel (biên dịch JSX ngay trên trình duyệt) qua CDN -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>Vui lòng bật JavaScript để sử dụng ứng dụng.</noscript>
+
+  <script type="text/babel">
+    const API_URL = "https://jsonplaceholder.typicode.com/users";
+    const ADDRESS_FIELDS = ["street", "suite", "city"];
+
+    // Cấu hình các ô nhập liệu, dùng chung cho form Thêm và form Sửa
+    const FIELDS = [
+      { name: "name", label: "Họ tên", required: true, placeholder: "VD: Lê Xuân Trường" },
+      { name: "username", label: "Username", required: true, placeholder: "VD: truonglx" },
+      { name: "email", label: "Email", wide: true, placeholder: "VD: truong@example.com" },
+      { name: "street", label: "Đường", wide: true, section: "Địa chỉ", placeholder: "VD: Đại Cồ Việt" },
+      { name: "suite", label: "Số nhà / Căn hộ", placeholder: "VD: Số 1" },
+      { name: "city", label: "Thành phố", placeholder: "VD: Hà Nội" },
+      { name: "phone", label: "Số điện thoại", placeholder: "VD: 0912 345 678" },
+      { name: "website", label: "Website", placeholder: "VD: example.com" },
+    ];
+
+    const EMPTY_USER = {
+      name: "", username: "", email: "",
+      address: { street: "", suite: "", city: "" },
+      phone: "", website: "",
+    };
+
+    // Cập nhật một trường của user và luôn trả về object mới.
+    // Trường nằm trong address phải spread cả address để không mất street/suite/city cũ.
+    function setField(user, field, value) {
+      if (ADDRESS_FIELDS.includes(field)) {
+        return { ...user, address: { ...user.address, [field]: value } };
+      }
+      return { ...user, [field]: value };
+    }
+
+    function validateUser(user) {
+      const errors = {};
+      if (!user.name.trim()) errors.name = "Vui lòng nhập họ tên";
+      if (!user.username.trim()) errors.username = "Vui lòng nhập username";
+      if (user.email.trim() && !/^\S+@\S+\.\S+$/.test(user.email.trim())) {
+        errors.email = "Email không đúng định dạng";
+      }
+      return errors;
+    }
+
+    // id mới = id lớn nhất + 1. Không dùng length + 1 vì sau khi xóa sẽ sinh id trùng.
+    function nextId(users) {
+      return users.reduce((max, u) => Math.max(max, u.id), 0) + 1;
+    }
+
+    function formatAddress({ street, suite, city }) {
+      return [street, suite, city].filter(Boolean).join(", ") || "—";
+    }
+
+    // ===== App: giữ state dùng chung (kw, newUser) và truyền xuống các con qua props =====
+    function App() {
+      const [kw, setKeyword] = React.useState("");
+      const [newUser, setNewUser] = React.useState(null);
+
+      return (
+        <div className="container">
+          <header className="page-header">
+            <h1>Quản lý người dùng</h1>
+            <p>Ứng dụng CRUD với React Hooks · dữ liệu mẫu từ JSONPlaceholder</p>
+          </header>
+
+          <div className="toolbar">
+            <SearchForm onChangeValue={setKeyword} />
+            <AddUser onAdd={setNewUser} />
+          </div>
+
+          <ResultTable keyword={kw} user={newUser} onAdded={() => setNewUser(null)} />
+
+          <footer className="page-footer">
+            Bài tập 6 – Công nghệ Web · Lê Xuân Trường – 20235446
+          </footer>
+        </div>
+      );
+    }
+
+    // ===== SearchForm: gửi từ khóa lên App mỗi khi người dùng gõ =====
+    function SearchForm({ onChangeValue }) {
+      return (
+        <input
+          type="search"
+          className="search-input"
+          placeholder="Tìm theo name, username"
+          aria-label="Tìm kiếm người dùng"
+          onChange={(e) => onChangeValue(e.target.value)}
+        />
+      );
+    }
+
+    // ===== AddUser: form thêm người dùng, gửi user mới lên App qua onAdd =====
+    function AddUser({ onAdd }) {
+      const [adding, setAdding] = React.useState(false);
+      const [user, setUser] = React.useState(EMPTY_USER);
+      const [errors, setErrors] = React.useState({});
+
+      const handleChange = (e) => {
+        const { name, value } = e.target;
+        setUser((prev) => setField(prev, name, value));
+        setErrors((prev) => ({ ...prev, [name]: undefined }));
+      };
+
+      const close = () => {
+        setUser(EMPTY_USER);
+        setErrors({});
+        setAdding(false);
+      };
+
+      const handleAdd = (e) => {
+        e.preventDefault();
+        const found = validateUser(user);
+        if (Object.keys(found).length > 0) {
+          setErrors(found);
+          return;
+        }
+        onAdd(user);
+        close();
+      };
+
+      return (
+        <div>
+          <button className="btn btn-primary" onClick={() => setAdding(true)}>+ Thêm người dùng</button>
+          {adding && (
+            <Modal title="Thêm người dùng" onClose={close}>
+              <form onSubmit={handleAdd} noValidate>
+                <UserFields data={user} errors={errors} onChange={handleChange} idPrefix="add" />
+                <div className="modal-actions">
+                  <button type="button" className="btn" onClick={close}>Hủy</button>
+                  <button type="submit" className="btn btn-primary">Thêm</button>
+                </div>
+              </form>
+            </Modal>
+          )}
+        </div>
+      );
+    }
+
+    // ===== ResultTable: tải, lọc, hiển thị, sửa và xóa người dùng =====
+    function ResultTable({ keyword, user, onAdded }) {
+      const [users, setUsers] = React.useState([]);
+      const [loading, setLoading] = React.useState(true);
+      const [error, setError] = React.useState(null);
+      const [editing, setEditing] = React.useState(null);
+      const [editErrors, setEditErrors] = React.useState({});
+
+      // Tải dữ liệu 1 lần khi component mount
+      React.useEffect(() => {
+        fetch(API_URL)
+          .then((res) => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then((data) => {
+            // Giữ lại người dùng đã thêm trong lúc đang chờ API (nếu có), cấp lại id cho khỏi trùng
+            setUsers((prev) => prev.reduce((list, u) => [...list, { ...u, id: nextId(list) }], data));
+          })
+          .catch((err) => setError(err.message))
+          .finally(() => setLoading(false));
+      }, []);
+
+      // App truyền xuống người dùng mới → thêm vào danh sách rồi báo App reset newUser
+      React.useEffect(() => {
+        if (user) {
+          setUsers((prev) => [...prev, { ...user, id: nextId(prev) }]);
+          onAdded();
+        }
+      }, [user]);
+
+      // Deep copy (cả address) để sửa trên form không làm đổi dữ liệu gốc trong bảng
+      function editUser(u) {
+        setEditing({ ...u, address: { ...u.address } });
+        setEditErrors({});
+      }
+
+      function handleEditChange(e) {
+        const { name, value } = e.target;
+        setEditing((prev) => setField(prev, name, value));
+        setEditErrors((prev) => ({ ...prev, [name]: undefined }));
+      }
+
+      function saveUser(e) {
+        e.preventDefault();
+        const found = validateUser(editing);
+        if (Object.keys(found).length > 0) {
+          setEditErrors(found);
+          return;
+        }
+        setUsers((prev) => prev.map((u) => (u.id === editing.id ? editing : u)));
+        setEditing(null);
+      }
+
+      // Giữ lại tất cả người dùng có id khác với id cần xóa
+      function removeUser(id) {
+        setUsers((prev) => prev.filter((u) => u.id !== id));
+      }
+
+      const q = keyword.trim().toLowerCase();
+      const filteredUsers = users.filter(
+        (u) => u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q)
+      );
+
+      if (loading) {
+        return <div className="card state">Đang tải dữ liệu…</div>;
+      }
+
+      return (
+        <div className="card">
+          {error && (
+            <div className="alert">
+              Không tải được dữ liệu từ API ({error}). Kiểm tra kết nối mạng rồi
+              <button className="link-btn" onClick={() => window.location.reload()}>tải lại trang</button>.
+            </div>
+          )}
+
+          <div className="table-meta">
+            Hiển thị <strong>{filteredUsers.length}</strong> / {users.length} người dùng
+            {q && <> cho từ khóa “{keyword.trim()}”</>}
+          </div>
+
+          <div className="table-wrap">
+            <table className="user-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Họ tên</th>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Địa chỉ</th>
+                  <th>Số điện thoại</th>
+                  <th className="col-actions">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredUsers.map((u) => (
+                  <tr key={u.id}>
+                    <td className="cell-id">{u.id}</td>
+                    <td className="cell-name">{u.name}</td>
+                    <td>{u.username}</td>
+                    <td>{u.email || "—"}</td>
+                    <td>{formatAddress(u.address)}</td>
+                    <td className="cell-phone">{u.phone || "—"}</td>
+                    <td className="col-actions">
+                      <button className="btn btn-sm btn-edit" onClick={() => editUser(u)}>Sửa</button>
+                      <button className="btn btn-sm btn-delete" onClick={() => removeUser(u.id)}>Xóa</button>
+                    </td>
+                  </tr>
+                ))}
+                {filteredUsers.length === 0 && (
+                  <tr>
+                    <td colSpan="7" className="empty">
+                      {users.length === 0
+                        ? "Chưa có người dùng nào."
+                        : `Không tìm thấy người dùng phù hợp với “${keyword.trim()}”.`}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {editing && (
+            <Modal title={`Sửa người dùng #${editing.id}`} onClose={() => setEditing(null)}>
+              <form onSubmit={saveUser} noValidate>
+                <UserFields data={editing} errors={editErrors} onChange={handleEditChange} idPrefix="edit" />
+                <div className="modal-actions">
+                  <button type="button" className="btn" onClick={() => setEditing(null)}>Hủy</button>
+                  <button type="submit" className="btn btn-primary">Lưu</button>
+                </div>
+              </form>
+            </Modal>
+          )}
+        </div>
+      );
+    }
+
+    // ===== Modal: khung hộp thoại dùng chung cho form Thêm và Sửa =====
+    function Modal({ title, onClose, children }) {
+      // Đóng modal khi nhấn phím Esc
+      React.useEffect(() => {
+        const onKeyDown = (e) => e.key === "Escape" && onClose();
+        document.addEventListener("keydown", onKeyDown);
+        return () => document.removeEventListener("keydown", onKeyDown);
+      }, [onClose]);
+
+      return (
+        <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+          <div className="modal-content" role="dialog" aria-modal="true" aria-label={title}>
+            <div className="modal-header">
+              <h3>{title}</h3>
+              <button type="button" className="modal-close" aria-label="Đóng" onClick={onClose}>×</button>
+            </div>
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    // ===== UserFields: các ô nhập liệu (controlled component) của form Thêm/Sửa =====
+    function UserFields({ data, errors, onChange, idPrefix }) {
+      return (
+        <div className="form-grid">
+          {FIELDS.map((f, i) => {
+            const id = `${idPrefix}-${f.name}`;
+            const value = ADDRESS_FIELDS.includes(f.name) ? data.address[f.name] : data[f.name];
+            return (
+              <React.Fragment key={f.name}>
+                {f.section && <div className="form-section">{f.section}</div>}
+                <div className={"form-field" + (f.wide ? " wide" : "") + (errors[f.name] ? " has-error" : "")}>
+                  <label htmlFor={id}>
+                    {f.label}{f.required && <span className="required"> *</span>}
+                  </label>
+                  <input
+                    id={id}
+                    name={f.name}
+                    type="text"
+                    value={value ?? ""}
+                    placeholder={f.placeholder}
+                    autoFocus={i === 0}
+                    onChange={onChange}
+                  />
+                  {errors[f.name] && <small className="error-text">{errors[f.name]}</small>}
+                </div>
+              </React.Fragment>
+            );
+          })}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
