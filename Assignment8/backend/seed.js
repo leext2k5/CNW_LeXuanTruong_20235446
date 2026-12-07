@@ -71,6 +71,11 @@ const USERS = [
   { email: "gv.member@it4409.test", fullName: "GV Member", phone: null, password: "GvMember@2026", roles: ["member"] },
 ];
 
+// Mật khẩu trong file này chỉ dùng ở máy local (repo public). Khi seed lên CSDL online, đặt
+// SEED_PASSWORD_SUFFIX để mọi mật khẩu được nối thêm hậu tố bí mật -> người đọc repo không
+// đăng nhập được bản online. Mật khẩu online chỉ ghi trong báo cáo nộp giảng viên.
+const SUFFIX = process.env.SEED_PASSWORD_SUFFIX || "";
+
 async function main() {
   await mongoose.connect(process.env.MONGODB_URI);
   await Promise.all([Permission.deleteMany({}), Role.deleteMany({}), User.deleteMany({})]);
@@ -86,7 +91,7 @@ async function main() {
       email: u.email,
       fullName: u.fullName,
       phone: u.phone ?? null,
-      passwordHash: await bcrypt.hash(u.password, 10),
+      passwordHash: await bcrypt.hash(u.password + SUFFIX, 10),
       roles: u.roles.map((code) => roleId[code]),
     });
   }
