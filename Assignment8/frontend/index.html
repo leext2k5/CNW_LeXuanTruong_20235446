@@ -73,8 +73,11 @@
   <script type="text/babel">
     const { useState, useEffect, useCallback, useRef } = React;
 
-    // Đổi API_BASE khi chạy với backend online hoặc mock server của giảng viên
-    const API_BASE = "http://localhost:3001/api/v1";
+    // Chạy ở máy local (Live Server / http.server) -> Backend local; chạy trên GitHub Pages -> Backend trên Render
+    const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
+    const API_BASE = LOCAL_HOSTS.includes(location.hostname)
+      ? "http://localhost:3001/api/v1"
+      : "https://rbac-20235446.onrender.com/api/v1";
     // const API_BASE = "<MOCK_URL>/good/api/v1";
 
     const TOKEN_KEY = "rbac_token";
