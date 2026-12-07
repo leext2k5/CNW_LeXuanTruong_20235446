@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>S00 – Sơ đồ triển khai</title>
+<style>
+  body{margin:0;background:#fff;font-family:-apple-system,"Segoe UI",Arial,sans-serif}
+  svg{display:block}
+  .box{fill:#f7f9fc;stroke:#34495e;stroke-width:2;rx:10}
+  .t{font-size:17px;font-weight:700;fill:#1f2d3d}
+  .s{font-size:13.5px;fill:#34495e}
+  .m{font-size:13px;fill:#555;font-family:Menlo,Consolas,monospace}
+  .lbl{font-size:13.5px;fill:#1f2d3d}
+  .req{stroke:#1565c0;stroke-width:2.2;fill:none;marker-end:url(#a1)}
+  .res{stroke:#2e7d32;stroke-width:2.2;fill:none;stroke-dasharray:7 5;marker-end:url(#a2)}
+  .pf{fill:#fff3e0;stroke:#ef6c00;stroke-width:2;rx:8}
+</style></head><body>
+<svg width="1240" height="700" viewBox="0 0 1240 700" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a1" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker>
+    <marker id="a2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+  </defs>
+  <text x="620" y="34" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#1f2d3d">Sơ đồ triển khai – Ex3 Fullstack RBAC – Lê Xuân Trường 20235446</text>
+
+  <!-- Browser -->
+  <rect class="box" x="40" y="250" width="270" height="190"/>
+  <text class="t" x="175" y="282" text-anchor="middle">Trình duyệt người dùng</text>
+  <text class="s" x="60" y="312">React 18 (CDN) + Axios</text>
+  <text class="s" x="60" y="334">Token: sessionStorage["rbac_token"]</text>
+  <text class="s" x="60" y="356">Origin:</text>
+  <text class="m" x="60" y="378">https://leext2k5.github.io</text>
+  <text class="s" x="60" y="410">Interceptor gắn Authorization:</text>
+  <text class="m" x="60" y="428">Bearer &lt;JWT&gt;</text>
+
+  <!-- GitHub Pages -->
+  <rect class="box" x="440" y="70" width="560" height="140"/>
+  <text class="t" x="720" y="102" text-anchor="middle">Frontend – GitHub Pages (tĩnh)</text>
+  <text class="m" x="460" y="132">https://leext2k5.github.io/CNW_LeXuanTruong_20235446/Assignment8/</text>
+  <text class="s" x="460" y="158">→ index.html chuyển tới frontend/index.html (repo leext2k5/CNW_LeXuanTruong_20235446,</text>
+  <text class="s" x="460" y="178">nhánh main). API_BASE chọn theo location.hostname: local → localhost:3001,</text>
+  <text class="s" x="460" y="198">github.io → https://rbac-20235446.onrender.com/api/v1</text>
+
+  <!-- Render -->
+  <rect class="box" x="440" y="330" width="560" height="170"/>
+  <text class="t" x="720" y="362" text-anchor="middle">Backend – Render Web Service (Free, Singapore)</text>
+  <text class="m" x="460" y="392">https://rbac-20235446.onrender.com/api/v1</text>
+  <text class="s" x="460" y="418">Node + Express 5: cors(whitelist CORS_ORIGINS) → express.json →</text>
+  <text class="s" x="460" y="440">authenticate (JWT + nạp roles từ DB) → requirePermission → route</text>
+  <text class="s" x="460" y="462">Root dir Assignment8/backend · build: npm ci · start: npm start</text>
+  <text class="s" x="460" y="484">Env: MONGODB_URI, JWT_SECRET, ACCESS_TOKEN_TTL, CORS_ORIGINS</text>
+
+  <!-- Atlas -->
+  <rect class="box" x="440" y="572" width="560" height="118"/>
+  <text class="t" x="720" y="605" text-anchor="middle">CSDL – MongoDB Atlas M0 (AWS Hong Kong, ap-east-1)</text>
+  <text class="m" x="460" y="633">cluster0.empda1c.mongodb.net / db it4409_rbac</text>
+  <text class="s" x="460" y="656">collections: permissions, roles, users · user DB 20235446 (readWrite)</text>
+  <text class="s" x="460" y="678">Network Access: 0.0.0.0/0 (Render free không có IP cố định)</text>
+
+  <!-- Browser <-> Pages -->
+  <path class="req" d="M250,250 C300,160 360,130 436,130"/>
+  <text class="lbl" x="255" y="160">① HTTPS GET index.html</text>
+  <path class="res" d="M440,190 C380,200 320,230 290,248"/>
+  <text class="lbl" x="372" y="236" style="fill:#2e7d32">HTML/JS</text>
+
+  <!-- Browser <-> Render -->
+  <path class="req" d="M310,360 L436,385"/>
+  <path class="res" d="M440,440 L314,415"/>
+  <text class="lbl" x="318" y="352">② HTTPS (XHR)</text>
+  <text class="lbl" x="318" y="452" style="fill:#2e7d32">JSON</text>
+
+  <!-- preflight -->
+  <rect class="pf" x="1012" y="300" width="222" height="236"/>
+  <text class="t" x="1123" y="326" text-anchor="middle" style="fill:#ef6c00">Preflight CORS</text>
+  <text class="s" x="1022" y="352">Xảy ra ở mũi tên ②</text>
+  <text class="s" x="1022" y="374">(cross-origin):</text>
+  <text class="s" x="1022" y="398">github.io → onrender.com</text>
+  <text class="s" x="1022" y="424">OPTIONS trước mọi request</text>
+  <text class="s" x="1022" y="444">có Authorization hoặc</text>
+  <text class="s" style="font-size:12.5px" x="1022" y="464">Content-Type: application/json</text>
+  <text class="s" x="1022" y="488">(PATCH, DELETE, PUT, POST,</text>
+  <text class="s" x="1022" y="508">GET có Bearer) → 204</text>
+  <line x1="1012" y1="400" x2="1003" y2="400" stroke="#ef6c00" stroke-width="2" stroke-dasharray="4 3"/>
+
+  <!-- Render <-> Atlas -->
+  <path class="req" d="M690,500 L690,571"/>
+  <path class="res" d="M750,575 L750,504"/>
+  <text class="lbl" x="530" y="545">③ mongodb+srv (TLS, :27017)</text>
+  <text class="lbl" x="760" y="545" style="fill:#2e7d32">documents</text>
+
+  <!-- legend -->
+  <line x1="40" y1="610" x2="90" y2="610" class="req"/><text class="lbl" x="98" y="615">request</text>
+  <line x1="40" y1="640" x2="90" y2="640" class="res"/><text class="lbl" x="98" y="645">response</text>
+</svg>
+</body></html>

@@ -1,0 +1,19 @@
+### GET /users Origin: https://example.com
+HTTP/2 401 
+vary: Accept-Encoding
+### OPTIONS preflight Origin: https://example.com
+HTTP/2 401 
+vary: Accept-Encoding
+### OPTIONS preflight PATCH Origin: https://leext2k5.github.io
+HTTP/2 204 
+access-control-allow-headers: Authorization,Content-Type
+access-control-allow-methods: GET,POST,PUT,PATCH,DELETE
+access-control-allow-origin: https://leext2k5.github.io
+access-control-expose-headers: Location
+vary: Origin
+### GET /users Origin: https://leext2k5.github.io
+HTTP/2 401 
+access-control-allow-origin: https://leext2k5.github.io
+access-control-expose-headers: Location
+vary: Origin
+vary: Accept-Encoding

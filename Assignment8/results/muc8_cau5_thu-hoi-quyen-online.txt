@@ -1,0 +1,8 @@
+# Câu 5 – 08/12/2026 00:40 – https://rbac-20235446.onrender.com/api/v1
+A = nguyen.van.an (user-manager), B = 20235446 (super-admin)
+1. A GET /users (token A)            -> 200
+2. B DELETE /users/A/roles/user-manager -> 204
+3. A GET /users (CÙNG token cũ)      -> {"error":{"code":"FORBIDDEN","message":"Bạn không có quyền thực hiện thao tác này (cần: users:read)."}}
+4. A GET /me (cùng token)            -> {'email': 'nguyen.van.an@sis.hust.edu.vn', 'roles': [], 'permissions': []}
+5. [khôi phục] B PUT /users/A/roles/user-manager -> 204
+6. A GET /users (cùng token, sau khi khôi phục) -> 200

@@ -1,0 +1,14 @@
+# Câu 2b – thí nghiệm bỏ escapeRegex (local, 07/12/2026)
+{"error":{"code":"INTERNAL_ERROR","message":"Đã có lỗi phía server. Vui lòng thử lại sau."}}
+HTTP 500
+q=.* -> {'page': 1, 'limit': 100, 'totalItems': 11, 'totalPages': 1}
+q=^gv -> {'page': 1, 'limit': 100, 'totalItems': 4, 'totalPages': 1}
+--- restored:
+{"data":[],"meta":{"page":1,"limit":10,"totalItems":0,"totalPages":1}}
+HTTP 200
+
+# Log server khi bị phá:
+
+# Log server khi bị phá (trích, cùng lần chạy):
+MongoServerError: Regular expression is invalid: missing closing parenthesis
+  code: 51091, codeName: 'Location51091'

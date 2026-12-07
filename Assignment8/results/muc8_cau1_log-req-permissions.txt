@@ -1,0 +1,54 @@
+Connected to MongoDB
+Server running on http://localhost:3001
+[S17] GET /api/v1/users?q=vu.quang user=20235446@sis.hust.edu.vn cần=users:read req.permissions= Set(10) {
+  'users:read',
+  'users:create',
+  'users:update',
+  'users:delete',
+  'roles:read',
+  'roles:create',
+  'roles:update',
+  'roles:delete',
+  'roles:assign',
+  'permissions:read'
+}
+[S17] GET /api/v1/roles?limit=100 user=20235446@sis.hust.edu.vn cần=roles:read req.permissions= Set(10) {
+  'users:read',
+  'users:create',
+  'users:update',
+  'users:delete',
+  'roles:read',
+  'roles:create',
+  'roles:update',
+  'roles:delete',
+  'roles:assign',
+  'permissions:read'
+}
+[S17] PUT /api/v1/users/6b16ad2c83f5065d3bcb2c61/roles/6b16ad2c83f5065d3bcb2c5a user=gv.manager@it4409.test cần=roles:assign req.permissions= Set(6) {
+  'users:read',
+  'users:create',
+  'users:update',
+  'roles:read',
+  'roles:assign',
+  'permissions:read'
+}
+[S17] PUT /api/v1/users/6b16ad2c83f5065d3bcb2c61/roles/6b16ad2c83f5065d3bcb2c58 user=gv.manager@it4409.test cần=roles:assign req.permissions= Set(6) {
+  'users:read',
+  'users:create',
+  'users:update',
+  'roles:read',
+  'roles:assign',
+  'permissions:read'
+}
+[S17] DELETE /api/v1/users/6b16ad2c83f5065d3bcb2c61/roles/6b16ad2c83f5065d3bcb2c5a user=20235446@sis.hust.edu.vn cần=roles:assign req.permissions= Set(10) {
+  'users:read',
+  'users:create',
+  'users:update',
+  'users:delete',
+  'roles:read',
+  'roles:create',
+  'roles:update',
+  'roles:delete',
+  'roles:assign',
+  'permissions:read'
+}

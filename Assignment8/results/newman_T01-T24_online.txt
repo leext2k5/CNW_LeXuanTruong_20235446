@@ -1,0 +1,215 @@
+newman
+
+IT4409 Ex3 – Fullstack RBAC (T01–T24)
+
+❏ 00 Setup
+↳ S1 Login super-admin
+  POST https://rbac-20235446.onrender.com/api/v1/auth/tokens [200 OK, 710B, 808ms]
+  ✓  Status 200
+
+↳ S2 Login user-manager
+  POST https://rbac-20235446.onrender.com/api/v1/auth/tokens [200 OK, 710B, 611ms]
+  ✓  Status 200
+
+↳ S3 Login auditor
+  POST https://rbac-20235446.onrender.com/api/v1/auth/tokens [200 OK, 710B, 576ms]
+  ✓  Status 200
+
+↳ S4 Login member
+  POST https://rbac-20235446.onrender.com/api/v1/auth/tokens [200 OK, 710B, 535ms]
+  ✓  Status 200
+
+↳ S5 GET /roles (lưu id các role)
+  GET https://rbac-20235446.onrender.com/api/v1/roles?limit=100 [200 OK, 2.19kB, 529ms]
+  ✓  Status 200
+  ✓  Có vai trò tự tạo đang được gán
+
+↳ S6 GET /me (user-manager)
+  GET https://rbac-20235446.onrender.com/api/v1/me [200 OK, 910B, 219ms]
+  ✓  Status 200
+
+❏ T01–T24
+↳ T01 GET /users không token
+  GET https://rbac-20235446.onrender.com/api/v1/users [401 Unauthorized, 581B, 79ms]
+  ✓  Status 401
+  ✓  error.code = UNAUTHENTICATED
+
+↳ T02 GET /users bằng member
+  GET https://rbac-20235446.onrender.com/api/v1/users [403 Forbidden, 581B, 151ms]
+  ✓  Status 403
+  ✓  error.code = FORBIDDEN
+
+↳ T03 GET /users phân trang + sort
+  GET https://rbac-20235446.onrender.com/api/v1/users?page=2&limit=3&sort=fullName [200 OK, 1.54kB, 257ms]
+  ✓  Status 200
+  ✓  meta đúng
+  ✓  Sắp xếp theo fullName tăng dần
+  ✓  Không lộ passwordHash/_id
+
+↳ T04 GET /users tìm kiếm + lọc
+  GET https://rbac-20235446.onrender.com/api/v1/users?q=nguyen&status=active [200 OK, 1.26kB, 222ms]
+  ✓  Status 200
+  ✓  Có kết quả
+  ✓  Chỉ bản ghi khớp
+
+↳ T05 GET /users?limit=500
+  GET https://rbac-20235446.onrender.com/api/v1/users?limit=500 [400 Bad Request, 664B, 151ms]
+  ✓  Status 400
+  ✓  error.code = INVALID_QUERY_PARAMETER
+  ✓  Có details limit
+
+↳ T06 POST /users hợp lệ
+  POST https://rbac-20235446.onrender.com/api/v1/users [201 Created, 847B, 816ms]
+  ✓  Status 201
+  ✓  Có header Location
+  ✓  Không có passwordHash/password
+
+↳ T07 POST /users trùng email
+  POST https://rbac-20235446.onrender.com/api/v1/users [409 Conflict, 548B, 294ms]
+  ✓  Status 409
+  ✓  error.code = EMAIL_ALREADY_EXISTS
+
+↳ T08 POST /users mật khẩu yếu
+  POST https://rbac-20235446.onrender.com/api/v1/users [400 Bad Request, 720B, 149ms]
+  ✓  Status 400
+  ✓  error.code = VALIDATION_ERROR
+  ✓  issue WEAK_PASSWORD
+
+↳ T09 POST /users gán super-admin (vượt quyền)
+  POST https://rbac-20235446.onrender.com/api/v1/users [403 Forbidden, 630B, 187ms]
+  ✓  Status 403
+  ✓  error.code = PRIVILEGE_ESCALATION
+
+↳ T10 PATCH /users/:id phone
+  PATCH https://rbac-20235446.onrender.com/api/v1/users/6b16ed0d7e7a9e02e909d1a5 [200 OK, 792B, 492ms]
+  ✓  Status 200
+  ✓  phone đổi, trường khác giữ nguyên
+
+↳ T11 PATCH /users/:id gửi roles
+  PATCH https://rbac-20235446.onrender.com/api/v1/users/6b16ed0d7e7a9e02e909d1a5 [400 Bad Request, 694B, 413ms]
+  ✓  Status 400
+  ✓  issue FIELD_NOT_ALLOWED
+
+↳ T12 PATCH chính mình status=locked
+  PATCH https://rbac-20235446.onrender.com/api/v1/users/6b16eb3ac4bf5f8186375a4b [403 Forbidden, 574B, 1264ms]
+  ✓  Status 403
+  ✓  error.code = SELF_ACTION_FORBIDDEN
+
+↳ T13a PUT /users/:id/roles/<auditor> lần 1
+  PUT https://rbac-20235446.onrender.com/api/v1/users/6b16ed0d7e7a9e02e909d1a5/roles/6b16eb39c4bf5f8186375a46 [204 No Content, 310B, 2.5s]
+  ✓  Status 204
+
+↳ T13b PUT /users/:id/roles/<auditor> lần 2
+  PUT https://rbac-20235446.onrender.com/api/v1/users/6b16ed0d7e7a9e02e909d1a5/roles/6b16eb39c4bf5f8186375a46 [204 No Content, 310B, 293ms]
+  ✓  Status 204
+
+↳ T13c GET /users/:id/roles (không trùng)
+  GET https://rbac-20235446.onrender.com/api/v1/users/6b16ed0d7e7a9e02e909d1a5/roles [200 OK, 642B, 220ms]
+  ✓  Status 200
+  ✓  auditor chỉ xuất hiện 1 lần
+
+↳ T14 PUT /users/:id/roles/<super-admin>
+  PUT https://rbac-20235446.onrender.com/api/v1/users/6b16ed0d7e7a9e02e909d1a5/roles/6b16eb39c4bf5f8186375a44 [403 Forbidden, 640B, 257ms]
+  ✓  Status 403
+  ✓  error.code = PRIVILEGE_ESCALATION
+
+↳ T15a [chuẩn bị] super-admin tạo user A mang user-manager
+  POST https://rbac-20235446.onrender.com/api/v1/users [201 Created, 847B, 761ms]
+  ✓  Status 201
+
+↳ T15b [chuẩn bị] A đăng nhập
+  POST https://rbac-20235446.onrender.com/api/v1/auth/tokens [200 OK, 710B, 645ms]
+  ✓  Status 200
+
+↳ T15c A gọi GET /users (trước khi gỡ)
+  GET https://rbac-20235446.onrender.com/api/v1/users [200 OK, 3.99kB, 304ms]
+  ✓  Status 200
+
+↳ T15d super-admin gỡ user-manager của A
+  DELETE https://rbac-20235446.onrender.com/api/v1/users/6b16ed147e7a9e02e909d1a6/roles/6b16eb39c4bf5f8186375a45 [204 No Content, 310B, 281ms]
+  ✓  Status 204
+
+↳ T15 A gọi lại GET /users bằng token cũ
+  GET https://rbac-20235446.onrender.com/api/v1/users [403 Forbidden, 581B, 112ms]
+  ✓  Status 403
+  ✓  error.code = FORBIDDEN
+
+↳ T16 DELETE /users/:id bằng user-manager
+  DELETE https://rbac-20235446.onrender.com/api/v1/users/6b16ed0d7e7a9e02e909d1a5 [403 Forbidden, 583B, 213ms]
+  ✓  Status 403
+  ✓  error.code = FORBIDDEN
+
+↳ T17a DELETE /users/:id bằng super-admin
+  DELETE https://rbac-20235446.onrender.com/api/v1/users/6b16ed0d7e7a9e02e909d1a5 [204 No Content, 310B, 367ms]
+  ✓  Status 204
+  ✓  Không có body
+
+↳ T17b GET user vừa xóa
+  GET https://rbac-20235446.onrender.com/api/v1/users/6b16ed0d7e7a9e02e909d1a5 [404 Not Found, 545B, 177ms]
+  ✓  Status 404
+  ✓  error.code = USER_NOT_FOUND
+
+↳ T17c Đăng nhập user vừa xóa
+  POST https://rbac-20235446.onrender.com/api/v1/auth/tokens [401 Unauthorized, 559B, 121ms]
+  ✓  Status 401
+  ✓  error.code = INVALID_CREDENTIALS
+
+↳ T18 GET /users/abc
+  GET https://rbac-20235446.onrender.com/api/v1/users/abc [404 Not Found, 545B, 178ms]
+  ✓  Status 404
+  ✓  error.code = USER_NOT_FOUND
+
+↳ T19 POST /roles mã trùng
+  POST https://rbac-20235446.onrender.com/api/v1/roles [409 Conflict, 542B, 220ms]
+  ✓  Status 409
+  ✓  error.code = ROLE_CODE_EXISTS
+
+↳ T20 PUT /roles/<member>/permissions
+  PUT https://rbac-20235446.onrender.com/api/v1/roles/6b16eb39c4bf5f8186375a47/permissions [409 Conflict, 584B, 266ms]
+  ✓  Status 409
+  ✓  error.code = SYSTEM_ROLE_PROTECTED
+
+↳ T21 DELETE /roles/<role đang dùng>
+  DELETE https://rbac-20235446.onrender.com/api/v1/roles/6b16eb39c4bf5f8186375a48 [409 Conflict, 587B, 215ms]
+  ✓  Status 409
+  ✓  error.code = ROLE_IN_USE
+
+↳ T22 PUT /roles/:id/permissions có users:fly
+  PUT https://rbac-20235446.onrender.com/api/v1/roles/6b16eb39c4bf5f8186375a48/permissions [400 Bad Request, 677B, 264ms]
+  ✓  Status 400
+  ✓  error.code = PERMISSION_NOT_FOUND
+
+↳ T23 Header X-User-Role: admin với token member
+  GET https://rbac-20235446.onrender.com/api/v1/users [403 Forbidden, 581B, 146ms]
+  ✓  Status 403
+  ✓  error.code = FORBIDDEN
+
+↳ T24 POST /users JSON hỏng
+  POST https://rbac-20235446.onrender.com/api/v1/users [400 Bad Request, 548B, 83ms]
+  ✓  Status 400
+  ✓  error.code = MALFORMED_JSON
+
+❏ 99 Cleanup
+↳ C1 Dọn dẹp: xóa mềm user A
+  DELETE https://rbac-20235446.onrender.com/api/v1/users/6b16ed147e7a9e02e909d1a6 [204 No Content, 310B, 252ms]
+  ✓  Status 204
+
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                 39 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                 39 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                  2 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                 72 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 16.5s                                        │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 12.6kB (approx)                             │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 402ms [min: 79ms, max: 2.5s, s.d.: 432ms] │
+└──────────────────────────────────────────────────────────────────┘
