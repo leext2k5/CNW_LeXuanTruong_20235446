@@ -1,0 +1,217 @@
+(node:92158) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+IT4409 Ex3 – Fullstack RBAC (T01–T24)
+
+❏ 00 Setup
+↳ S1 Login super-admin
+  POST http://localhost:3001/api/v1/auth/tokens [200 OK, 521B, 115ms]
+  ✓  Status 200
+
+↳ S2 Login user-manager
+  POST http://localhost:3001/api/v1/auth/tokens [200 OK, 521B, 69ms]
+  ✓  Status 200
+
+↳ S3 Login auditor
+  POST http://localhost:3001/api/v1/auth/tokens [200 OK, 521B, 71ms]
+  ✓  Status 200
+
+↳ S4 Login member
+  POST http://localhost:3001/api/v1/auth/tokens [200 OK, 521B, 70ms]
+  ✓  Status 200
+
+↳ S5 GET /roles (lưu id các role)
+  GET http://localhost:3001/api/v1/roles?limit=100 [200 OK, 2kB, 13ms]
+  ✓  Status 200
+  ✓  Có vai trò tự tạo đang được gán
+
+↳ S6 GET /me (user-manager)
+  GET http://localhost:3001/api/v1/me [200 OK, 721B, 5ms]
+  ✓  Status 200
+
+❏ T01–T24
+↳ T01 GET /users không token
+  GET http://localhost:3001/api/v1/users [401 Unauthorized, 392B, 1ms]
+  ✓  Status 401
+  ✓  error.code = UNAUTHENTICATED
+
+↳ T02 GET /users bằng member
+  GET http://localhost:3001/api/v1/users [403 Forbidden, 392B, 4ms]
+  ✓  Status 403
+  ✓  error.code = FORBIDDEN
+
+↳ T03 GET /users phân trang + sort
+  GET http://localhost:3001/api/v1/users?page=2&limit=3&sort=fullName [200 OK, 1.35kB, 10ms]
+  ✓  Status 200
+  ✓  meta đúng
+  ✓  Sắp xếp theo fullName tăng dần
+  ✓  Không lộ passwordHash/_id
+
+↳ T04 GET /users tìm kiếm + lọc
+  GET http://localhost:3001/api/v1/users?q=nguyen&status=active [200 OK, 1.07kB, 10ms]
+  ✓  Status 200
+  ✓  Có kết quả
+  ✓  Chỉ bản ghi khớp
+
+↳ T05 GET /users?limit=500
+  GET http://localhost:3001/api/v1/users?limit=500 [400 Bad Request, 475B, 4ms]
+  ✓  Status 400
+  ✓  error.code = INVALID_QUERY_PARAMETER
+  ✓  Có details limit
+
+↳ T06 POST /users hợp lệ
+  POST http://localhost:3001/api/v1/users [201 Created, 658B, 80ms]
+  ✓  Status 201
+  ✓  Có header Location
+  ✓  Không có passwordHash/password
+
+↳ T07 POST /users trùng email
+  POST http://localhost:3001/api/v1/users [409 Conflict, 359B, 9ms]
+  ✓  Status 409
+  ✓  error.code = EMAIL_ALREADY_EXISTS
+
+↳ T08 POST /users mật khẩu yếu
+  POST http://localhost:3001/api/v1/users [400 Bad Request, 531B, 4ms]
+  ✓  Status 400
+  ✓  error.code = VALIDATION_ERROR
+  ✓  issue WEAK_PASSWORD
+
+↳ T09 POST /users gán super-admin (vượt quyền)
+  POST http://localhost:3001/api/v1/users [403 Forbidden, 441B, 6ms]
+  ✓  Status 403
+  ✓  error.code = PRIVILEGE_ESCALATION
+
+↳ T10 PATCH /users/:id phone
+  PATCH http://localhost:3001/api/v1/users/6b16ad2a70782b1f4a59eaa2 [200 OK, 603B, 11ms]
+  ✓  Status 200
+  ✓  phone đổi, trường khác giữ nguyên
+
+↳ T11 PATCH /users/:id gửi roles
+  PATCH http://localhost:3001/api/v1/users/6b16ad2a70782b1f4a59eaa2 [400 Bad Request, 505B, 7ms]
+  ✓  Status 400
+  ✓  issue FIELD_NOT_ALLOWED
+
+↳ T12 PATCH chính mình status=locked
+  PATCH http://localhost:3001/api/v1/users/6b16ad28d46e9945183a3ded [403 Forbidden, 385B, 5ms]
+  ✓  Status 403
+  ✓  error.code = SELF_ACTION_FORBIDDEN
+
+↳ T13a PUT /users/:id/roles/<auditor> lần 1
+  PUT http://localhost:3001/api/v1/users/6b16ad2a70782b1f4a59eaa2/roles/6b16ad28d46e9945183a3de8 [204 No Content, 166B, 9ms]
+  ✓  Status 204
+
+↳ T13b PUT /users/:id/roles/<auditor> lần 2
+  PUT http://localhost:3001/api/v1/users/6b16ad2a70782b1f4a59eaa2/roles/6b16ad28d46e9945183a3de8 [204 No Content, 166B, 10ms]
+  ✓  Status 204
+
+↳ T13c GET /users/:id/roles (không trùng)
+  GET http://localhost:3001/api/v1/users/6b16ad2a70782b1f4a59eaa2/roles [200 OK, 453B, 6ms]
+  ✓  Status 200
+  ✓  auditor chỉ xuất hiện 1 lần
+
+↳ T14 PUT /users/:id/roles/<super-admin>
+  PUT http://localhost:3001/api/v1/users/6b16ad2a70782b1f4a59eaa2/roles/6b16ad28d46e9945183a3de6 [403 Forbidden, 451B, 9ms]
+  ✓  Status 403
+  ✓  error.code = PRIVILEGE_ESCALATION
+
+↳ T15a [chuẩn bị] super-admin tạo user A mang user-manager
+  POST http://localhost:3001/api/v1/users [201 Created, 658B, 82ms]
+  ✓  Status 201
+
+↳ T15b [chuẩn bị] A đăng nhập
+  POST http://localhost:3001/api/v1/auth/tokens [200 OK, 521B, 70ms]
+  ✓  Status 200
+
+↳ T15c A gọi GET /users (trước khi gỡ)
+  GET http://localhost:3001/api/v1/users [200 OK, 3.8kB, 8ms]
+  ✓  Status 200
+
+↳ T15d super-admin gỡ user-manager của A
+  DELETE http://localhost:3001/api/v1/users/6b16ad2a70782b1f4a59eaa3/roles/6b16ad28d46e9945183a3de7 [204 No Content, 166B, 7ms]
+  ✓  Status 204
+
+↳ T15 A gọi lại GET /users bằng token cũ
+  GET http://localhost:3001/api/v1/users [403 Forbidden, 392B, 2ms]
+  ✓  Status 403
+  ✓  error.code = FORBIDDEN
+
+↳ T16 DELETE /users/:id bằng user-manager
+  DELETE http://localhost:3001/api/v1/users/6b16ad2a70782b1f4a59eaa2 [403 Forbidden, 394B, 4ms]
+  ✓  Status 403
+  ✓  error.code = FORBIDDEN
+
+↳ T17a DELETE /users/:id bằng super-admin
+  DELETE http://localhost:3001/api/v1/users/6b16ad2a70782b1f4a59eaa2 [204 No Content, 166B, 11ms]
+  ✓  Status 204
+  ✓  Không có body
+
+↳ T17b GET user vừa xóa
+  GET http://localhost:3001/api/v1/users/6b16ad2a70782b1f4a59eaa2 [404 Not Found, 356B, 7ms]
+  ✓  Status 404
+  ✓  error.code = USER_NOT_FOUND
+
+↳ T17c Đăng nhập user vừa xóa
+  POST http://localhost:3001/api/v1/auth/tokens [401 Unauthorized, 370B, 3ms]
+  ✓  Status 401
+  ✓  error.code = INVALID_CREDENTIALS
+
+↳ T18 GET /users/abc
+  GET http://localhost:3001/api/v1/users/abc [404 Not Found, 356B, 5ms]
+  ✓  Status 404
+  ✓  error.code = USER_NOT_FOUND
+
+↳ T19 POST /roles mã trùng
+  POST http://localhost:3001/api/v1/roles [409 Conflict, 353B, 7ms]
+  ✓  Status 409
+  ✓  error.code = ROLE_CODE_EXISTS
+
+↳ T20 PUT /roles/<member>/permissions
+  PUT http://localhost:3001/api/v1/roles/6b16ad28d46e9945183a3de9/permissions [409 Conflict, 395B, 7ms]
+  ✓  Status 409
+  ✓  error.code = SYSTEM_ROLE_PROTECTED
+
+↳ T21 DELETE /roles/<role đang dùng>
+  DELETE http://localhost:3001/api/v1/roles/6b16ad28d46e9945183a3dea [409 Conflict, 398B, 6ms]
+  ✓  Status 409
+  ✓  error.code = ROLE_IN_USE
+
+↳ T22 PUT /roles/:id/permissions có users:fly
+  PUT http://localhost:3001/api/v1/roles/6b16ad28d46e9945183a3dea/permissions [400 Bad Request, 488B, 8ms]
+  ✓  Status 400
+  ✓  error.code = PERMISSION_NOT_FOUND
+
+↳ T23 Header X-User-Role: admin với token member
+  GET http://localhost:3001/api/v1/users [403 Forbidden, 392B, 5ms]
+  ✓  Status 403
+  ✓  error.code = FORBIDDEN
+
+↳ T24 POST /users JSON hỏng
+  POST http://localhost:3001/api/v1/users [400 Bad Request, 359B, 4ms]
+  ✓  Status 400
+  ✓  error.code = MALFORMED_JSON
+
+❏ 99 Cleanup
+↳ C1 Dọn dẹp: xóa mềm user A
+  DELETE http://localhost:3001/api/v1/users/6b16ad2a70782b1f4a59eaa3 [204 No Content, 166B, 12ms]
+  ✓  Status 204
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                39 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                39 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 2 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                72 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 1191ms                                     │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 12.6kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 19ms [min: 1ms, max: 115ms, s.d.: 28ms] │
+└────────────────────────────────────────────────────────────────┘

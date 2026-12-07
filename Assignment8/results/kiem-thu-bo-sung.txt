@@ -1,0 +1,31 @@
+OK   q=((( không lỗi 500: 200 
+OK   q=a quá ngắn: 400 INVALID_QUERY_PARAMETER
+OK   roleId sai: 400 INVALID_QUERY_PARAMETER
+OK   sort=password: 400 INVALID_QUERY_PARAMETER
+OK   lọc roleId=member: 200 
+OK   POST /users gửi status (FIELD_NOT_ALLOWED): 400 VALIDATION_ERROR
+OK   POST /users roleId không tồn tại: 400 ROLE_NOT_FOUND
+OK   POST /users thiếu email -> VALIDATION_ERROR: 400 VALIDATION_ERROR
+OK   PATCH roles gửi code: 400 VALIDATION_ERROR
+OK   DELETE /roles hệ thống: 409 SYSTEM_ROLE_PROTECTED
+OK   GET /roles/abc: 404 ROLE_NOT_FOUND
+OK   GET /permissions?resource=users: 200 
+OK   Tự xóa mình: 403 SELF_ACTION_FORBIDDEN
+OK   Tự gỡ role của mình: 403 SELF_ACTION_FORBIDDEN
+OK   user-manager gỡ super-admin của người khác (leo thang): 403 PRIVILEGE_ESCALATION
+OK   Khóa gv.admin: 200 
+OK   gv.admin đăng nhập khi bị khóa -> ACCOUNT_LOCKED: 403 ACCOUNT_LOCKED
+OK   Sai mật khẩu tài khoản bị khóa -> vẫn 401: 401 INVALID_CREDENTIALS
+OK   Tạo role tạm: 201 
+OK   Khóa super-admin active cuối cùng: 409 LAST_SUPER_ADMIN
+OK   Xóa super-admin active cuối cùng: 409 LAST_SUPER_ADMIN
+OK   Mở khóa gv.admin: 200 
+OK   Khóa lại gv.admin bằng self: 200 
+OK   Token của gv.admin đã khóa -> 401 INVALID_TOKEN: 401 INVALID_TOKEN
+OK   Mở khóa gv.admin (khôi phục): 200 
+OK   Gỡ role tạm: 204 
+OK   Gỡ lại lần 2 (idempotent): 204 
+OK   Xóa role tạm: 204 
+OK   PATCH đổi email sang email đã có: 409 EMAIL_ALREADY_EXISTS
+OK   PATCH phone sai định dạng: 400 VALIDATION_ERROR
+OK   GET /me không có passwordHash: 200 
