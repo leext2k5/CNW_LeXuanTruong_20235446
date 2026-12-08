@@ -48,7 +48,7 @@ Khi Backend chạy ở nơi khác, chỉ cần đổi hằng `API_BASE` trong `i
 1. **Atlas:** tạo cluster M0; Database Access: user `<MSSV>` quyền *readWriteAnyDatabase*; Network Access: `0.0.0.0/0` (Render free không có IP cố định).
 2. **Seed CSDL online từ máy local:** tạo `backend/.env.production.local` (đã gitignore) chứa `MONGODB_URI` của Atlas và `SEED_PASSWORD_SUFFIX`, rồi
    `node -e 'require("dotenv").config({path:".env.production.local",override:true});require("./seed.js")'`.
-3. **Render:** New Web Service từ repo này, Root Directory `Assignment8/backend`, Build `npm ci`, Start `npm start`, Instance Free; Environment: `MONGODB_URI`, `JWT_SECRET`, `ACCESS_TOKEN_TTL`, `CORS_ORIGINS=https://leext2k5.github.io,...`. Render tự deploy lại mỗi khi push thay đổi trong `Assignment8/`.
+3. **Render:** New Web Service từ repo này, Root Directory `Assignment8/backend`, Build `npm ci`, Start `npm start`, Instance Free; Environment: `MONGODB_URI`, `JWT_SECRET`, `ACCESS_TOKEN_TTL`, `CORS_ORIGINS=https://leext2k5.github.io,...`. Render chỉ tự deploy lại khi commit có thay đổi trong `Assignment8/backend/` (Root Directory); sửa README, ảnh, kết quả không làm deploy lại.
 4. **Frontend:** bật GitHub Pages (nhánh `main`, thư mục `/`). `frontend/index.html` tự chọn `API_BASE` theo `location.hostname`.
 
 ## Tài khoản seed
